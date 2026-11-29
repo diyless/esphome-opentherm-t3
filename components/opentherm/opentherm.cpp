@@ -4,20 +4,27 @@
  * Original code is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
  * Public License, which is compatible with GPLv3 license, which covers C++ part of ESPHome project.
  */
-
-#include "driver/gpio.h"
-#include "esp_err.h"
-#include "esphome/core/helpers.h"
-#include <string>
-
 #include "opentherm.h"
+#include "esphome/core/helpers.h"
+#include "driver/gpio.h"
+#include <cinttypes>
+#ifdef USE_ESP32
+#include "esp_err.h"
+#endif
+#ifdef ESP8266
+#include "Arduino.h"
+#endif
+#include <string>
 
 namespace esphome::opentherm {
 
 using std::string;
-using std::to_string;
 
-static const char *const TAG = "opentherm";
+ESPHOME_LOG_TAG(TAG, "opentherm");
+
+#ifdef ESP8266
+OpenTherm *OpenTherm::instance = nullptr;
+#endif
 
 OpenTherm::OpenTherm(InternalGPIOPin *in_pin, InternalGPIOPin *out_pin, InternalGPIOPin *boot_pin, InternalGPIOPin *reset_pin, int32_t device_timeout)
     : in_pin_(in_pin),
